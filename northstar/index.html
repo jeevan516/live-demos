@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; connect-src 'self'; img-src 'self' data: blob:">
+    <meta name="referrer" content="no-referrer">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northstar RAG: ask, check, break</title>
+  <meta name="description" content="A cited, abstaining retrieval assistant you can inspect from the question to the citation check.">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./demo.css">
+  <script src="./demo-config.js"></script>
+  <script src="./js/theme.js"></script>
+</head>
+<body>
+  <div class="demo-banner" role="note"><strong>Demo</strong> &middot; recorded real runs and data snapshot from 2026-12-16 16:44 UTC &middot; free text needs the local model and index &middot; <a href="https://jeevan516.github.io/jeevan-Dutta/">back to the portfolio</a></div>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top" role="banner">
+    <div class="brand">
+      <svg class="star" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+        <g class="star-ring"><circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 5"/><circle cx="32" cy="4" r="2.2" fill="currentColor"/><circle cx="60" cy="32" r="1.6" fill="currentColor"/><circle cx="14" cy="52" r="1.8" fill="currentColor"/></g>
+        <path class="star-core" d="M32 6 L37 27 L58 32 L37 37 L32 58 L27 37 L6 32 L27 27 Z"/>
+      </svg>
+      <div>
+        <p class="brand-name">Northstar <span>RAG</span></p>
+        <p class="brand-sub">cited answers, honest refusals</p>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Views" role="tablist"></nav>
+    <div class="top-tools">
+      <span class="pill" id="live-pill" title="Generation mode"><span class="dot" aria-hidden="true"></span><span id="live-text">starting</span></span>
+      <button class="btn ghost" id="theme" type="button" aria-label="Switch colour theme"><span id="theme-text">Light</span></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1"></main>
+  <footer class="foot">
+    <p>Teaching fixture: ten fictional articles, sixteen final questions. Static demo of a local app. The numbers here do not prove production reliability.</p>
+  </footer>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

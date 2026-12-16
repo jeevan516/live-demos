@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; connect-src 'self'; img-src 'self' data: blob:">
+    <meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Demo · Strategy Lab · learn when to use RAG, fine-tuning or both</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23009688'/%3E%3Cpath d='M8 22l5-12 4 8 3-5 4 9' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="static/app.css">
+<link rel="stylesheet" href="static/demo.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<div class="demo-banner" role="note">Demo &middot; data snapshot from 2026-12-16 17:06 UTC<span>Recorded real runs; free text and live model calls are off (they need the local server).</span><a href="https://jeevan516.github.io/jeevan-Dutta/">Back to the portfolio</a></div>
+<div class="shell">
+  <header class="top">
+    <div class="brand">
+      <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8"/><path d="M7 22l5-12 4 8 3-5 5 9"/></svg>
+      <div><h1>Strategy Lab</h1><p>RAG, fine-tuning or hybrid? Learn by trying.</p></div>
+    </div>
+    <nav class="sections" aria-label="Sections">
+      <a id="n-learn" href="#/learn">Learn</a>
+      <a id="n-playground" href="#/playground">Playground</a>
+      <a id="n-results" href="#/results">Results</a>
+    </nav>
+    <div class="top-right">
+      <span id="provider" class="chip" role="status">provider</span>
+      <button id="offline" class="toggle" type="button" aria-pressed="false" title="Use only cached and offline examples; no model is called">Offline</button>
+      <button id="theme" class="icon-btn" type="button" aria-label="Switch colour theme" title="Switch colour theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9c-5 1-10-4-9-9z"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="view" class="view" tabindex="-1"><p class="loading-msg">Loading the Lab…</p></main>
+</div>
+<script src="static/demo.js" defer></script>
+<script src="static/core.js" defer></script>
+<script src="static/learn.js" defer></script>
+<script src="static/lesson1.js" defer></script>
+<script src="static/lesson2.js" defer></script>
+<script src="static/lesson3.js" defer></script>
+<script src="static/lesson4.js" defer></script>
+<script src="static/lesson5.js" defer></script>
+<script src="static/playground.js" defer></script>
+<script src="static/results.js" defer></script>
+<script src="static/main.js" defer></script>
+</body>
+</html>

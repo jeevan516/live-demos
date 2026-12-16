@@ -1,0 +1,4 @@
+
+.demo-banner{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center;padding:8px 16px;
+background:var(--surface-2);color:var(--ink);border-bottom:1px solid var(--line);font-size:.85rem}
+.demo-banner a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
