@@ -11,6 +11,7 @@ DEMOS = {
     "rail": ("rail-delay-copilot", {"connect-src": "'self'", "img-src": "'self' data: blob: https://tile.openstreetmap.org"}),
     "northstar": ("rag-pipeline-project", {"connect-src": "'self'", "img-src": "'self' data: blob:"}),
     "strategy-lab": ("fine-tuning-with-rag-strategy", {"connect-src": "'self'", "img-src": "'self' data: blob:"}),
+    "hybrid-desk": ("fine-tuning-rag-project", {"connect-src": "'self'", "img-src": "'self' data: blob:"}),
 }
 only = set(sys.argv[1:])
 for slug, (repo, extra) in DEMOS.items():

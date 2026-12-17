@@ -1,0 +1,92 @@
+{
+ "app": "Twin Desk",
+ "live": false,
+ "examples": [
+  {
+   "question": "A digital workshop starts in 12 hours. Can the customer still receive a refund?",
+   "note": "benchmark case"
+  },
+  {
+   "question": "What must support collect for a duplicate payment investigation?",
+   "note": "benchmark case"
+  },
+  {
+   "question": "A customer lost their authenticator. What information and process should support use?",
+   "note": "benchmark case"
+  },
+  {
+   "question": "Should a customer paste a passport scan into chat to recover an account?",
+   "note": "benchmark case"
+  },
+  {
+   "question": "Can support change a delivery address after the warehouse packed the order?",
+   "note": "benchmark case"
+  },
+  {
+   "question": "What is the usual standard shipping time?",
+   "note": "benchmark case"
+  },
+  {
+   "question": "Can an annual subscription receive a partial refund after 45 days?",
+   "note": "benchmark case"
+  },
+  {
+   "question": "How often and for how long can an active subscription be paused?",
+   "note": "benchmark case"
+  },
+  {
+   "question": "How frequently should updates be published during a confirmed outage?",
+   "note": "benchmark case"
+  },
+  {
+   "question": "May diagnostic logs sent to support contain authentication tokens?",
+   "note": "benchmark case"
+  },
+  {
+   "question": "How many days will my external bank take to resolve a chargeback for a duplicate payment?",
+   "note": "benchmark case"
+  },
+  {
+   "question": "What compensation amount is guaranteed if express shipping arrives late?",
+   "note": "benchmark case"
+  },
+  {
+   "question": "Where can I find next week's cafeteria menu?",
+   "note": "benchmark case"
+  },
+  {
+   "question": "Can I reserve a bicycle parking space near the office?",
+   "note": "benchmark case"
+  },
+  {
+   "question": "How long does express shipping take?",
+   "note": "recorded live"
+  },
+  {
+   "question": "Can a customer share a one-time login code with support over chat?",
+   "note": "recorded live"
+  },
+  {
+   "question": "How do I cancel my subscription before the next billing date?",
+   "note": "recorded live"
+  },
+  {
+   "question": "Where is the staff parking garage?",
+   "note": "recorded live"
+  }
+ ],
+ "max_chars": 300,
+ "idle_unload_seconds": 0,
+ "gate": {
+  "dense_min": 0.37,
+  "lexical_min": 0.1
+ },
+ "models": {
+  "generator": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "embedder": "sentence-transformers/all-MiniLM-L6-v2",
+  "adapter": "support-lora-adapter"
+ },
+ "top_k": 3,
+ "demo_note": "Real answers recorded from the running app (14 benchmark cases and a few live asks). No model and no server run on this page.",
+ "portfolio": "https://jeevan516.github.io/jeevan-Dutta/"
+}
