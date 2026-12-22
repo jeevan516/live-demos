@@ -3,6 +3,7 @@ import re, shutil, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+ALIASES = {"electricity-hours": "electricity-and-fuel"}  # Windows folder -> GitHub repo name (Mac clone)
 P = Path("C:/Projects") if Path("C:/Projects").exists() else Path.home() / "Projects"  # Windows PC or Mac
 BASE = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
 DEMOS = {
@@ -19,6 +20,8 @@ for slug, (repo, extra) in DEMOS.items():
     if only and slug not in only:
         continue
     src = P / repo / "demo-dist"
+    if not src.parent.exists():  # the same project cloned under another folder name on this computer
+        src = P / ALIASES.get(repo, repo) / "demo-dist"
     dst = ROOT / slug
     if dst.exists():
         shutil.rmtree(dst)
