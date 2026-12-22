@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; connect-src 'self'; img-src 'self' data: blob:">
+    <meta name="referrer" content="no-referrer">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Northstar Ops Assistant · demo</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./jd.css">
+  <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="./demo.css">
+  <script src="./demo-config.js"></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a class="jd-skip" href="#main">Skip to content</a>
+  <div class="demo-banner" role="note"><strong>Recorded runs — no live model in this demo</strong><span>Every trace is a real run recorded on 22 Dec 2026 (offline scripted planner and live local model); nothing runs here.</span><a href="https://jeevan516.github.io/jeevan-Dutta/">Back to the portfolio</a></div>
+  <header class="jd-topbar">
+    <span class="jd-brand"><span class="jd-brand__mark" aria-hidden="true">N</span> Northstar ops assistant</span>
+    <nav class="jd-tabs" role="tablist" aria-label="Views">
+      <button class="jd-tab" role="tab" id="tab-run" aria-selected="true" aria-controls="view-run">Run</button>
+      <button class="jd-tab" role="tab" id="tab-eval" aria-selected="false" aria-controls="view-eval">Evaluation</button>
+    </nav>
+    <span class="jd-subtle top-meta" id="meta">loading…</span>
+  </header>
+
+  <main id="main" class="jd-container">
+    <section id="view-run" role="tabpanel" aria-labelledby="tab-run">
+      <div class="layout">
+        <form id="form" class="jd-card stack" autocomplete="off">
+          <p class="jd-eyebrow">Request</p>
+          <div class="jd-field">
+            <label class="jd-label" for="case">Labelled case</label>
+            <select class="jd-input" id="case"><option value="">Free request (below)</option></select>
+            <p class="jd-help">Runs the case in a fresh, seeded conversation and scores it against its label.</p>
+          </div>
+          <div class="jd-field">
+            <label class="jd-label" for="ticket">Ticket</label>
+            <select class="jd-input" id="ticket"><option value="">None: resolve from memory</option></select>
+          </div>
+          <div class="jd-field">
+            <label class="jd-label" for="prompt">Request</label>
+            <textarea class="jd-input" id="prompt" rows="3" maxlength="1000">Resolve the duplicate payment ticket and draft the next support update.</textarea>
+          </div>
+          <div class="jd-field">
+            <label class="jd-label" for="conversation">Conversation (durable memory)</label>
+            <input class="jd-input" id="conversation" value="northstar-demo" pattern="[A-Za-z0-9_.\-]{1,60}">
+          </div>
+          <button class="jd-btn jd-btn--primary" type="submit" id="go" disabled>Run</button>
+          <p class="jd-help" id="limits"></p>
+        </form>
+
+        <div class="stack" id="out" aria-live="polite">
+          <div class="jd-card jd-empty" id="empty">Pick a case or write a request. The trace, evidence and verdict appear here.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-eval" role="tabpanel" aria-labelledby="tab-eval" hidden>
+      <div class="stack" id="eval"></div>
+    </section>
+  </main>
+</body>
+</html>

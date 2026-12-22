@@ -1,0 +1,32 @@
+body { background: var(--jd-bg); color: var(--jd-text); font-family: var(--jd-font-sans); }
+[hidden] { display: none !important; }
+h2, h3 { font-family: var(--jd-font-display); }
+.top-meta { margin-left: auto; font-size: var(--jd-text-xs); }
+main { padding-block: var(--jd-space-6) var(--jd-space-16); }
+.stack { display: flex; flex-direction: column; gap: var(--jd-space-4); min-width: 0; }
+.layout { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: var(--jd-space-6); align-items: start; }
+@media (max-width: 860px) { .layout { grid-template-columns: minmax(0, 1fr); } }
+textarea.jd-input { resize: vertical; min-height: 5rem; }
+.verdict { display: flex; flex-wrap: wrap; gap: var(--jd-space-2); align-items: center; }
+.verdict h2 { margin: 0 var(--jd-space-2) 0 0; font-size: var(--jd-text-2xl); }
+.answer { white-space: pre-wrap; font: var(--jd-text-sm) / 1.6 var(--jd-font-mono); background: var(--jd-surface-2);
+  border-radius: var(--jd-radius-md); padding: var(--jd-space-4); margin: 0; overflow-x: auto; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--jd-space-2); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: var(--jd-space-1) var(--jd-space-4); font-size: var(--jd-text-sm); margin: 0; }
+.kv dt { color: var(--jd-text-muted); }
+.kv dd { margin: 0; overflow-wrap: anywhere; }
+.mono { font-family: var(--jd-font-mono); font-size: var(--jd-text-xs); overflow-wrap: anywhere; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--jd-space-3); }
+.stat { background: var(--jd-surface); border: 1px solid var(--jd-border); border-radius: var(--jd-radius-lg); padding: var(--jd-space-4); }
+.stat b { display: block; font: 700 var(--jd-text-3xl) / 1.1 var(--jd-font-display); }
+.stat span { color: var(--jd-text-muted); font-size: var(--jd-text-xs); }
+h3 { margin: 0; font-size: var(--jd-text-lg); }
+.play-status { margin: 0; font-family: var(--jd-font-mono); }
+.play-in { animation: play-in 260ms var(--jd-ease, ease-out) both; }
+@keyframes play-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .play-in { animation: none; } }
+@media (max-width: 600px) {
+  .jd-topbar { flex-wrap: wrap; row-gap: var(--jd-space-2); }
+  .top-meta { display: none; }
+  .jd-tabs { flex-shrink: 0; }
+}
