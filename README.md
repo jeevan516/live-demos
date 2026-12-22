@@ -12,6 +12,7 @@ this repository only holds the built pages.
 | [northstar/](northstar/) Northstar RAG | recorded real runs of the built-in questions |
 | [strategy-lab/](strategy-lab/) Strategy Lab | lessons run in the browser; answers recorded |
 | [hybrid-desk/](hybrid-desk/) Twin Desk | recorded real answers (benchmark cases and live asks) of RAG vs RAG + LoRA |
+| [northstar-ops/](northstar-ops/) Northstar ops assistant | recorded real agent runs (offline planner, local model, injected failures) replayed step by step |
 
 Rebuild: build each project's `demo-dist` (see its README), then `python assemble.py [slug ...]`, which copies
 it here and adds a Content-Security-Policy that allows only the hosts that page needs.
