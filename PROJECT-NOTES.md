@@ -1,0 +1,48 @@
+# Project: Live demos
+
+_Last updated: 23 Dec 2026_
+
+## Project
+
+- **Name**: live-demos, public repo `jeevan516/live-demos`, served by GitHub Pages at
+  https://jeevan516.github.io/live-demos/.
+- **Problem**: most projects need Docker, local models or API keys, so a recruiter or teacher cannot try them.
+  Hosting the real services costs money and exposes keys.
+- **Data**: no own data. Each demo is a static build from its project: live public APIs in the browser (flood),
+  snapshots of the running apps (electricity, rail) and recorded real answers or agent runs (the others).
+- **Goal**: one link per project that works without a server, is honest about what is live and what is recorded,
+  and loads nothing it does not need.
+
+## Approach
+
+1. Each project builds a `demo-dist/` (static, no server); its README says how.
+2. `assemble.py` copies every `demo-dist` into a folder here (`flood`, `electricity`, `rail`, `northstar`,
+   `strategy-lab`, `hybrid-desk`, `northstar-ops`) and adds a Content-Security-Policy meta tag per page that allows
+   only the hosts that page needs (PEGELONLINE and Open-Meteo for flood, OpenStreetMap tiles for rail, nothing else
+   for the rest), plus `no-referrer`. It finds a project cloned under another folder name (`ALIASES`) and runs on
+   the Windows PC (`C:\Projects`) and the Mac (`~/Projects`).
+3. `index.html` lists the demos with what is live and what is recorded.
+4. Publish: branch, PR, merge to `main`; GitHub Pages serves `main`.
+- History: started 16 Dec 2026 with five demos; Twin Desk (`hybrid-desk`) added later; Northstar ops assistant
+  (`northstar-ops`, PR #1) and the modern-UI pass of flood, electricity and rail (PR #2) on 22 Dec. A Latin-1 middle
+  dot in `index.html` was re-encoded as UTF-8.
+
+## Results
+
+| Check (23 Dec 2026) | Result |
+|---|---|
+| Demos online | 7 of 7 return HTTP 200, index 200 |
+| Size on disk | flood 644 KB, electricity 2,776 KB, rail 3,544 KB, northstar 340 KB, strategy-lab 280 KB, hybrid-desk 312 KB, northstar-ops 208 KB |
+| Live data | flood only (PEGELONLINE, Open-Meteo, with a snapshot fallback); all others are snapshots or recorded runs |
+| Pull requests | #1 northstar-ops, #2 capstone demo updates, both merged |
+
+## Future engineering
+
+- A link checker and a CSP check in GitHub Actions (each page loads, no console errors, no host outside its policy).
+- Show the snapshot or recording date on every demo, not only on rail.
+- Rebuild the snapshot demos on a schedule from the running apps so they do not go stale.
+- Smaller electricity and rail builds (they are 3-4 MB, mostly data).
+
+## Update log
+
+- 23 Dec 2026: first notes: seven demos online (all 200), sizes measured, run-info added for the hub.
