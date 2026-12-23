@@ -1,35 +1,79 @@
-"""Copy each project's demo-dist into <slug>/ and add a Content-Security-Policy meta tag. Run: python assemble.py"""
-import re, shutil, sys
+"""Copy each project's demo-dist into <slug>/ and add a Content-Security-Policy meta tag.
+
+Run: python assemble.py [slug ...]        (no slug: every demo)
+Projects folder: $PROJECTS_DIR, else C:/Projects (Windows PC), else ~/Projects (Mac).
+Add a demo: one line in DEMOS (slug -> project folder, plus any hosts its page needs), then add it to index.html.
+"""
+import os
+import re
+import shutil
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 ALIASES = {"electricity-hours": "electricity-and-fuel"}  # Windows folder -> GitHub repo name (Mac clone)
-P = Path("C:/Projects") if Path("C:/Projects").exists() else Path.home() / "Projects"  # Windows PC or Mac
 BASE = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+DEFAULT_EXTRA = {"connect-src": "'self'", "img-src": "'self' data: blob:"}
 DEMOS = {
-    "flood": ("flood-early-warning", {"connect-src": "'self' https://www.pegelonline.wsv.de https://api.open-meteo.com", "img-src": "'self' data: blob:"}),
-    "electricity": ("electricity-hours", {"connect-src": "'self'", "img-src": "'self' data: blob:"}),
-    "rail": ("rail-delay-copilot", {"connect-src": "'self'", "img-src": "'self' data: blob: https://tile.openstreetmap.org"}),
-    "northstar": ("rag-pipeline-project", {"connect-src": "'self'", "img-src": "'self' data: blob:"}),
-    "strategy-lab": ("fine-tuning-with-rag-strategy", {"connect-src": "'self'", "img-src": "'self' data: blob:"}),
-    "hybrid-desk": ("fine-tuning-rag-project", {"connect-src": "'self'", "img-src": "'self' data: blob:"}),
-    "northstar-ops": ("Agents-project", {"connect-src": "'self'", "img-src": "'self' data: blob:"}),
+    "flood": ("flood-early-warning", {"connect-src": "'self' https://www.pegelonline.wsv.de https://api.open-meteo.com"}),
+    "electricity": ("electricity-hours", {}),
+    "rail": ("rail-delay-copilot", {"img-src": "'self' data: blob: https://tile.openstreetmap.org"}),
+    "northstar": ("rag-pipeline-project", {}),
+    "strategy-lab": ("fine-tuning-with-rag-strategy", {}),
+    "hybrid-desk": ("fine-tuning-rag-project", {}),
+    "northstar-ops": ("Agents-project", {}),
 }
-only = set(sys.argv[1:])
-for slug, (repo, extra) in DEMOS.items():
-    if only and slug not in only:
-        continue
-    src = P / repo / "demo-dist"
+CSP_META = re.compile(r'<meta http-equiv="Content-Security-Policy"[^>]*>\s*')
+
+
+def projects_dir() -> Path:
+    if os.environ.get("PROJECTS_DIR"):
+        return Path(os.environ["PROJECTS_DIR"]).expanduser()
+    return Path("C:/Projects") if Path("C:/Projects").exists() else Path.home() / "Projects"
+
+
+def build_csp(extra: dict) -> str:
+    """BASE plus connect-src/img-src: the defaults, overridden per demo."""
+    return BASE + "; " + "; ".join(f"{k} {v}" for k, v in {**DEFAULT_EXTRA, **extra}.items())
+
+
+def add_csp(html: str, csp: str) -> str:
+    """Replace any existing CSP meta tag with ours and add no-referrer, right after <head>."""
+    html = CSP_META.sub("", html)
+    meta = f'<head>\n    <meta http-equiv="Content-Security-Policy" content="{csp}">\n    <meta name="referrer" content="no-referrer">'
+    return html.replace("<head>", meta, 1)
+
+
+def find_demo_dist(base: Path, repo: str) -> Path:
+    src = base / repo / "demo-dist"
     if not src.parent.exists():  # the same project cloned under another folder name on this computer
-        src = P / ALIASES.get(repo, repo) / "demo-dist"
+        src = base / ALIASES.get(repo, repo) / "demo-dist"
+    return src
+
+
+def assemble(slug: str, repo: str, extra: dict, base: Path) -> None:
+    src = find_demo_dist(base, repo)
+    if not (src / "index.html").exists():
+        sys.exit(f"{slug}: no demo build at {src} (build the project's demo-dist first)")
     dst = ROOT / slug
     if dst.exists():
         shutil.rmtree(dst)
     shutil.copytree(src, dst)
-    csp = BASE + "; " + "; ".join(f"{k} {v}" for k, v in extra.items())
     idx = dst / "index.html"
-    html = idx.read_text(encoding="utf-8")
-    html = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>\s*', "", html)
-    html = html.replace("<head>", f'<head>\n    <meta http-equiv="Content-Security-Policy" content="{csp}">\n    <meta name="referrer" content="no-referrer">', 1)
-    idx.write_text(html, encoding="utf-8", newline="\n")
+    idx.write_text(add_csp(idx.read_text(encoding="utf-8"), build_csp(extra)), encoding="utf-8", newline="\n")
     print(slug, sum(f.stat().st_size for f in dst.rglob("*") if f.is_file()) // 1024, "KB")
+
+
+def main(argv: list[str]) -> None:
+    only = set(argv)
+    unknown = only - DEMOS.keys()
+    if unknown:
+        sys.exit(f"unknown demo(s): {', '.join(sorted(unknown))}; known: {', '.join(DEMOS)}")
+    base = projects_dir()
+    for slug, (repo, extra) in DEMOS.items():
+        if not only or slug in only:
+            assemble(slug, repo, extra, base)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])
