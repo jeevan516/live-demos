@@ -20,9 +20,12 @@ _Last updated: 23 Dec 2026_
    `strategy-lab`, `hybrid-desk`, `northstar-ops`) and adds a Content-Security-Policy meta tag per page that allows
    only the hosts that page needs (PEGELONLINE and Open-Meteo for flood, OpenStreetMap tiles for rail, nothing else
    for the rest), plus `no-referrer`. It finds a project cloned under another folder name (`ALIASES`) and runs on
-   the Windows PC (`C:\Projects`) and the Mac (`~/Projects`).
-3. `index.html` lists the demos with what is live and what is recorded.
-4. Publish: branch, PR, merge to `main`; GitHub Pages serves `main`.
+   the Windows PC (`C:\Projects`) and the Mac (`~/Projects`), or `$PROJECTS_DIR` when set. Demos share one
+   default policy; `DEMOS` lists only the extra hosts.
+3. `check_demos.py` checks every page offline (CSP and no-referrer tags as assembled, referenced files exist,
+   linked from the landing page); `tests/` holds pytest tests for both scripts.
+4. `index.html` lists the demos with what is live and what is recorded.
+5. Publish: branch, PR, merge to `main`; GitHub Pages serves `main`.
 - History: started 16 Dec 2026 with five demos; Twin Desk (`hybrid-desk`) added later; Northstar ops assistant
   (`northstar-ops`, PR #1) and the modern-UI pass of flood, electricity and rail (PR #2) on 22 Dec. A Latin-1 middle
   dot in `index.html` was re-encoded as UTF-8.
@@ -35,14 +38,20 @@ _Last updated: 23 Dec 2026_
 | Size on disk | flood 644 KB, electricity 2,776 KB, rail 3,544 KB, northstar 340 KB, strategy-lab 280 KB, hybrid-desk 312 KB, northstar-ops 208 KB |
 | Live data | flood only (PEGELONLINE, Open-Meteo, with a snapshot fallback); all others are snapshots or recorded runs |
 | Pull requests | #1 northstar-ops, #2 capstone demo updates, both merged |
+| `check_demos.py` | 7 demos, 0 problems; pytest 5 passed; bandit and gitleaks clean |
 
 ## Future engineering
 
-- A link checker and a CSP check in GitHub Actions (each page loads, no console errors, no host outside its policy).
+- Run `check_demos.py` and pytest in GitHub Actions on every PR; add a browser check (each page loads, no console
+  errors, no host outside its policy).
 - Show the snapshot or recording date on every demo, not only on rail.
 - Rebuild the snapshot demos on a schedule from the running apps so they do not go stale.
 - Smaller electricity and rail builds (they are 3-4 MB, mostly data).
+- Integrations: a new demo is one `DEMOS` line plus a card; candidates are the llm-deployment and letter-explainer
+  projects (recorded runs only, no keys in the browser), and a shared `demos.json` that both `index.html` and the
+  portfolio cards read so the list lives in one place.
 
 ## Update log
 
 - 23 Dec 2026: first notes: seven demos online (all 200), sizes measured, run-info added for the hub.
+- 23 Dec 2026: cleanup — security checks, duplicate code, CSP defaults shared in `assemble.py` (`PROJECTS_DIR`, clear errors), `check_demos.py` and pytest tests added, `.gitignore` added.

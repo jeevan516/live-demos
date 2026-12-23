@@ -16,6 +16,13 @@ this repository only holds the built pages.
 
 Rebuild: build each project's `demo-dist` (see its README), then `python assemble.py [slug ...]`, which copies
 it here and adds a Content-Security-Policy that allows only the hosts that page needs.
+The projects folder is `$PROJECTS_DIR` if set, else `C:/Projects` (Windows) or `~/Projects` (Mac).
+
+Check before you push: `python check_demos.py` (every demo has its CSP and no-referrer tags, the files its
+page references exist, and the landing page links to it) and `uvx pytest -q` (tests for both scripts).
+
+Add a demo: one line in `DEMOS` in `assemble.py` (slug, project folder, any extra hosts for
+`connect-src`/`img-src`), a card in `index.html`, then run the two commands above.
 
 Data: PEGELONLINE (WSV, DL-DE-Zero-2.0), Open-Meteo (CC BY 4.0), Energy-Charts, Tankerkönig (CC BY 4.0),
 gtfs.de, DB Timetables, DWD via Bright Sky, © OpenStreetMap contributors.
