@@ -55,3 +55,4 @@ _Last updated: 23 Dec 2026_
 
 - 23 Dec 2026: first notes: seven demos online (all 200), sizes measured, run-info added for the hub.
 - 23 Dec 2026: cleanup — security checks, duplicate code, CSP defaults shared in `assemble.py` (`PROJECTS_DIR`, clear errors), `check_demos.py` and pytest tests added, `.gitignore` added.
+- 26 Dec 2026: `.warden.yml` gives Warden the test command (`uvx pytest -q`); its Linux check now runs the 5 tests (it reported "no suite").
