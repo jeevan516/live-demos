@@ -97,6 +97,45 @@
       </div>
     </section>
 
+    <section class="band" aria-labelledby="play">
+      <div class="band__rail">
+        <h2 id="play" data-i18n="playT">Play with Blood</h2>
+        <p data-i18n="playS">Type your own forecast and Blood recomputes it instantly. Then try the same on your machine.</p>
+      </div>
+      <div class="play">
+        <div class="play__lab">
+          <p class="label"><span class="label__no">A</span> <span data-i18n="labT">Your own forecast (minutes late)</span></p>
+          <div class="play__inputs">
+            <label><span>p10</span><input id="in-p10" type="number" inputmode="decimal" step="0.1" min="0" max="120" value="0"></label>
+            <label><span>p50</span><input id="in-p50" type="number" inputmode="decimal" step="0.1" min="0" max="120" value="2"></label>
+            <label><span>p90</span><input id="in-p90" type="number" inputmode="decimal" step="0.1" min="0" max="120" value="15"></label>
+            <label><span data-i18n="labMin">change</span><input id="in-min" type="number" inputmode="decimal" step="1" min="0" max="120" value="6"></label>
+          </div>
+          <pre class="play__out" aria-live="polite"><code id="lab-out">–</code></pre>
+        </div>
+        <div>
+          <p class="label"><span class="label__no">B</span> <span data-i18n="cmdT">On your machine</span></p>
+          <ol class="cmds">
+            <li><code>blood new odds &amp;&amp; cd odds</code><span data-i18n="c1">start a package</span><button type="button" class="cmds__copy" data-copy="blood new odds &amp;&amp; cd odds" data-i18n="copy">copy</button></li>
+            <li><code>blood test</code><span data-i18n="c2">run the tests that sit next to the code</span><button type="button" class="cmds__copy" data-copy="blood test" data-i18n="copy">copy</button></li>
+            <li><code>blood run</code><span data-i18n="c3">build and run main</span><button type="button" class="cmds__copy" data-copy="blood run" data-i18n="copy">copy</button></li>
+            <li><code>blood build odds.main --target wasm32-unknown-unknown --emit cdylib -o odds.wasm</code><span data-i18n="c4">the WebAssembly this page runs</span><button type="button" class="cmds__copy" data-copy="blood build odds.main --target wasm32-unknown-unknown --emit cdylib -o odds.wasm" data-i18n="copy">copy</button></li>
+            <li><code>blood guide</code><span data-i18n="c5">the built-in tour of the language</span><button type="button" class="cmds__copy" data-copy="blood guide" data-i18n="copy">copy</button></li>
+          </ol>
+          <pre class="snippet"><code><span class="tk-c">// one Blood function exported to JavaScript</span>
+<span class="tk-k">@export</span>(<span class="tk-s">"catch_chance"</span>)
+<span class="tk-k">pub fn</span> catch_chance(p10: f64, p50: f64, p90: f64, minutes: f64) -&gt; f64 {
+    chance(p10, p50, p90, minutes)
+}
+
+<span class="tk-k">test</span> <span class="tk-s">"matches the rail planner for a 6-minute change"</span> {
+    <span class="tk-k">assert</span> chance(0.0, 1.29, 12.29, 6.0) == 0.671
+}</code></pre>
+          <p class="rows__foot"><span data-i18n="c6">Rules that bite first: no `let mut`, no `as` casts, printing needs `needs { std.sys.Stdio }`.</span></p>
+        </div>
+      </div>
+    </section>
+
     <section class="band" aria-labelledby="hood">
       <div class="band__rail">
         <h2 id="hood" data-i18n="hoodT">Under the hood</h2>
