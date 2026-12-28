@@ -15,7 +15,7 @@ def test_build_csp_uses_defaults_and_overrides():
     assert "object-src 'none'" in csp
 
 
-WASM_DEMOS = {"railplan"}  # pages that run WebAssembly: may compile wasm, still no JS eval
+WASM_DEMOS = {"railplan", "flood", "electricity", "rail"}  # pages that run Blood compiled to WebAssembly
 
 
 def test_every_demo_csp_keeps_scripts_self_only():
