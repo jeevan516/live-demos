@@ -68,6 +68,13 @@ a:hover { color: var(--red-text); }
 
 .wrap { max-width: 1200px; margin: 0 auto; padding: 0 var(--gutter); }
 
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ink edges on the big type and the stamps (technique as on blood-lang.org) */
+.display, .odds__pct, .facts dd, output { filter: url(#ink); }
+.mark__stamp, .verdict, .term__copy.is-copied::after { filter: url(#stamp); }
+
 .skip { position: absolute; left: -999px; top: 8px; background: var(--red); color: #fff; padding: 8px 12px; z-index: 10; }
 .skip:focus { left: 8px; }
 
@@ -176,6 +183,47 @@ output { font: 28px/1 var(--display); min-width: 3.6em; text-align: right; }
 .status { margin: 14px 0 0; font-size: 12px; color: var(--ink-2); min-height: 1em; }
 .status.is-error { color: var(--red-text); }
 
+/* ---- rolling digits: each digit is a 0-9 wheel seen through a soft window ---- */
+.odo { display: inline-flex; }
+.odo__d {
+  display: inline-block; height: 1em; overflow: hidden; margin: -0.075em 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+}
+.odo__s { display: flex; flex-direction: column; transition: transform 520ms var(--ease); }
+.odo__s span { display: block; height: 1em; line-height: 1em; }
+
+/* ---- copied stamp ---- */
+.term__copy.is-copied::after {
+  content: attr(data-done); position: absolute; left: 50%; top: 50%;
+  font: 16px/1 var(--display); letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--red-text); border: 2px solid currentColor; padding: 4px 8px 2px; background: var(--panel);
+  transform: translate(-50%, -50%) rotate(-6deg); animation: copied-in 280ms var(--ease);
+}
+@keyframes copied-in {
+  from { opacity: 0; transform: translate(-50%, -50%) rotate(-4deg) scale(1.3); filter: blur(2.4px); }
+  to { opacity: 1; transform: translate(-50%, -50%) rotate(-6deg) scale(1); }
+}
+
+/* ---- band: heading rail on the left, rows on the right ---- */
+.band {
+  display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px 56px;
+  padding: clamp(48px, 6vw, 96px) 0; border-top: 1px solid var(--rule);
+}
+@media (max-width: 860px) { .band { grid-template-columns: minmax(0, 1fr); } }
+.band__rail h2 { margin: 0 0 8px; font: clamp(32px, 4vw, 44px)/0.95 var(--display); text-transform: uppercase; filter: url(#ink); }
+.band__rail p { margin: 0; color: var(--ink-2); font-size: 13px; }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li {
+  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 8.5rem; gap: 16px; align-items: baseline;
+  padding: 12px 0; border-bottom: 1px solid var(--rule); font-size: 13px;
+}
+.rows code { color: var(--ink); overflow-wrap: anywhere; }
+.rows span { color: var(--ink-2); }
+.rows b { text-align: right; font-weight: 600; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--red-text); }
+@media (max-width: 600px) { .rows li { grid-template-columns: minmax(0, 1fr) 7.5rem; } .rows span { grid-column: 1; } .rows b { grid-row: 1; grid-column: 2; } }
+.rows__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin: 12px 0 0; font-size: 11px; color: var(--ink-3); }
+
 /* ---- footer ---- */
 .foot { border-top: 1px solid var(--rule); color: var(--ink-2); font-size: 12px; }
 .foot__in { padding-top: 24px; padding-bottom: 40px; }
@@ -189,6 +237,10 @@ output { font: 28px/1 var(--display); min-width: 3.6em; text-align: right; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media (forced-colors: active) {
+  .display, .odds__pct, .facts dd, output, .mark__stamp, .verdict, .band__rail h2 { filter: none; }
 }
 
 @media (forced-colors: active) {

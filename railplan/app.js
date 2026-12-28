@@ -29,6 +29,10 @@ const T = {
     chartLabel: (s, m, p) => `Delay curve for ${s}: ${p} % of trains arrive within ${m} minutes.`,
     check: (ok, n) => `Checked in this page: for ${ok} of ${n} trains, Blood's answer for a 6-minute change equals the rail planner's.`,
     loadFail: "Could not load the WebAssembly module. Try a current browser.",
+    hoodT: "Under the hood", hoodS: "What runs where on this page.",
+    r1: "your odds", r2: "minutes for 75 % and 90 %", r3: "121 points of the chart",
+    r5: "loads, wires, paints", r6: "no imports, no JS glue",
+    bytes: (n) => `${n.toLocaleString("en-GB")} bytes, loaded`,
   },
   de: {
     skip: "Zum Planer springen",
@@ -50,13 +54,17 @@ const T = {
     chartLabel: (s, m, p) => `Verspätungskurve für ${s}: ${p} % der Züge kommen innerhalb von ${m} Minuten an.`,
     check: (ok, n) => `In dieser Seite geprüft: Bei ${ok} von ${n} Zügen stimmt Bloods Antwort für 6 Minuten mit dem Bahn-Planer überein.`,
     loadFail: "Das WebAssembly-Modul konnte nicht geladen werden. Bitte einen aktuellen Browser nutzen.",
+    hoodT: "Unter der Haube", hoodS: "Was auf dieser Seite wo läuft.",
+    r1: "deine Chancen", r2: "Minuten für 75 % und 90 %", r3: "121 Punkte der Kurve",
+    r5: "lädt, verbindet, zeichnet", r6: "keine Importe, kein JS-Klebecode",
+    bytes: (n) => `${n.toLocaleString("de-DE")} Bytes, geladen`,
   },
 };
 
 const $ = (id) => document.getElementById(id);
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-const state = { lang: "en", trips: [], trip: 0, mins: 6, wasm: null, shownPct: null };
+const state = { lang: "en", trips: [], trip: 0, mins: 6, wasm: null, wasmBytes: 0 };
 
 function fmt(n, digits = 1) {
   return n.toLocaleString(state.lang === "de" ? "de-DE" : "en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -145,18 +153,28 @@ function drawChart(curve, mins, chance) {
   g.lineWidth = 2; g.strokeStyle = cssVar("--panel"); g.stroke();
 }
 
+// Rolling digits: one 0-9 wheel per digit, moved with a transform (static under reduced motion via CSS).
 function showPct(target) {
-  const el = $("pct");
-  const from = state.shownPct;
-  state.shownPct = target;
-  if (from === null || reduceMotion.matches) { el.textContent = target; return; }
-  const t0 = performance.now(), dur = 240;
-  const tick = (now) => {
-    const k = Math.min(1, (now - t0) / dur);
-    el.textContent = Math.round(from + (target - from) * (1 - Math.pow(1 - k, 3)));
-    if (k < 1 && state.shownPct === target) requestAnimationFrame(tick);
-  };
-  requestAnimationFrame(tick);
+  const host = $("pct");
+  const digits = String(target).split("");
+  while (host.children.length < digits.length) {
+    const d = document.createElement("span");
+    d.className = "odo__d";
+    const s = document.createElement("span");
+    s.className = "odo__s";
+    for (let i = 0; i <= 9; i++) {
+      const n = document.createElement("span");
+      n.textContent = String(i);
+      s.append(n);
+    }
+    d.append(s);
+    host.prepend(d);
+  }
+  while (host.children.length > digits.length) host.firstElementChild.remove();
+  [...host.children].forEach((d, i) => {
+    d.firstElementChild.style.transform = `translateY(${-Number(digits[i])}em)`;
+  });
+  $("pct-sr").textContent = `${target} %`;
 }
 
 function level(chance) {
@@ -196,6 +214,7 @@ function render() {
   const curve = bloodCurve(t);
   if (curve) drawChart(curve, m, chance);
   $("chart").setAttribute("aria-label", L.chartLabel(t.station, m, pct));
+  if (state.wasmBytes) $("wasm-size").textContent = L.bytes(state.wasmBytes);
 }
 
 function fillTrips() {
@@ -234,7 +253,9 @@ function runCheck() {
 async function loadWasm() {
   const res = await fetch("railweb.wasm");
   if (!res.ok) throw new Error(`railweb.wasm: HTTP ${res.status}`);
-  const { instance } = await WebAssembly.instantiate(await res.arrayBuffer(), {});
+  const buf = await res.arrayBuffer();
+  state.wasmBytes = buf.byteLength;
+  const { instance } = await WebAssembly.instantiate(buf, {});
   const e = instance.exports;
   if (typeof e.__wasm_call_ctors === "function") e.__wasm_call_ctors();
   return e;
@@ -256,8 +277,10 @@ async function boot() {
   $("copy").addEventListener("click", async () => {
     try {
       await navigator.clipboard.writeText($("cmd").textContent);
-      $("copy").textContent = T[state.lang].copied;
-      setTimeout(() => { $("copy").textContent = T[state.lang].copy; }, 1400);
+      const b = $("copy");
+      b.dataset.done = T[state.lang].copied;
+      b.classList.remove("is-copied"); void b.offsetWidth; b.classList.add("is-copied");
+      setTimeout(() => b.classList.remove("is-copied"), 1400);
     } catch { /* clipboard blocked: the text stays selectable */ }
   });
   let raf = 0;
