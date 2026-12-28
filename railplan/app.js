@@ -13,7 +13,7 @@ const T = {
     skip: "Skip to the planner",
     tag: "written in Blood · runs in your browser as WebAssembly",
     h1a: "Will I make", h1b: "my change?",
-    lede: "Pick a train and the minutes you have to change. The odds come from 3.3 KB of Blood compiled to WebAssembly, using the same delay curve as the rail planner.",
+    lede: "Pick a train and the minutes you have to change. The odds come from 3.5 KB of Blood compiled to WebAssembly, using the same delay curve as the rail planner.",
     copy: "copy", copied: "copied",
     train: "Train", change: "Minutes to change", history: "What this train did before",
     stops: "stops seen", mean: "mean delay", late5: "over 5 min late", cancel: "cancelled",
@@ -36,16 +36,17 @@ const T = {
     playT: "Play with Blood", playS: "Type your own forecast and Blood recomputes it instantly. Then try the same on your machine.",
     labT: "Your own forecast (minutes late)", labMin: "change", cmdT: "On your machine",
     c1: "start a package", c2: "run the tests that sit next to the code", c3: "build and run main",
-    c4: "the WebAssembly this page runs", c5: "the built-in tour of the language",
+    c4: "WebAssembly, once main.blood has an @export fn and package.blood lists it (below)", c5: "the built-in tour of the language",
     c6: "Rules that bite first: no `let mut`, no `as` casts, printing needs `needs { std.sys.Stdio }`.",
     lab: (c, m, n75, n90) => `catch_chance(...) = ${c}  → ${Math.round(c * 100)} % for a ${m}-min change\nminutes_for(..., 0.75) = ${n75}\nminutes_for(..., 0.90) = ${n90}`,
-    labBad: "p10, p50 and p90 must be numbers from 0 to 120.",
+    labBad: "p10, p50, p90 and the change must be numbers from 0 to 120.",
+    dataFail: "Could not load the train data (trips.json). Reload to try again.",
   },
   de: {
     skip: "Zum Planer springen",
     tag: "in Blood geschrieben · läuft im Browser als WebAssembly",
     h1a: "Schaffe ich", h1b: "den Umstieg?",
-    lede: "Zug und Umstiegszeit wählen. Die Chancen rechnet 3,3 KB Blood, kompiliert zu WebAssembly, mit derselben Verspätungskurve wie der Bahn-Planer.",
+    lede: "Zug und Umstiegszeit wählen. Die Chancen rechnet 3,5 KB Blood, kompiliert zu WebAssembly, mit derselben Verspätungskurve wie der Bahn-Planer.",
     copy: "kopieren", copied: "kopiert",
     train: "Zug", change: "Minuten zum Umsteigen", history: "Was dieser Zug bisher tat",
     stops: "gesehene Halte", mean: "mittlere Verspätung", late5: "über 5 Min. zu spät", cancel: "ausgefallen",
@@ -68,10 +69,11 @@ const T = {
     playT: "Mit Blood spielen", playS: "Eigene Prognose eintippen, Blood rechnet sofort neu. Danach dasselbe auf dem eigenen Rechner.",
     labT: "Eigene Prognose (Minuten Verspätung)", labMin: "Umstieg", cmdT: "Auf dem eigenen Rechner",
     c1: "ein Paket anlegen", c2: "die Tests direkt neben dem Code ausführen", c3: "main bauen und starten",
-    c4: "das WebAssembly, das diese Seite nutzt", c5: "die eingebaute Tour durch die Sprache",
+    c4: "WebAssembly, sobald main.blood eine @export-Funktion hat und package.blood sie nennt (unten)", c5: "die eingebaute Tour durch die Sprache",
     c6: "Regeln, über die man zuerst stolpert: kein `let mut`, keine `as`-Casts, Ausgabe braucht `needs { std.sys.Stdio }`.",
     lab: (c, m, n75, n90) => `catch_chance(...) = ${c}  → ${Math.round(c * 100)} % bei ${m} Min. Umstieg\nminutes_for(..., 0.75) = ${n75}\nminutes_for(..., 0.90) = ${n90}`,
-    labBad: "p10, p50 und p90 müssen Zahlen von 0 bis 120 sein.",
+    labBad: "p10, p50, p90 und der Umstieg müssen Zahlen von 0 bis 120 sein.",
+    dataFail: "Die Zugdaten (trips.json) konnten nicht geladen werden. Zum Wiederholen neu laden.",
   },
 };
 
@@ -236,8 +238,10 @@ function renderLab() {
   const out = $("lab-out");
   if (!state.wasm) return;
   const L = T[state.lang];
-  const v = ["in-p10", "in-p50", "in-p90", "in-min"].map((id) => Number($(id).value));
-  if (v.some((x) => !Number.isFinite(x) || x < 0 || x > 120) || $("in-p10").value === "" || $("in-p50").value === "" || $("in-p90").value === "") {
+  const ids = ["in-p10", "in-p50", "in-p90", "in-min"];
+  const v = ids.map((id) => Number($(id).value));
+  // An empty or half-typed number field has value "", which Number() would read as 0.
+  if (ids.some((id) => $(id).value.trim() === "") || v.some((x) => !Number.isFinite(x) || x < 0 || x > 120)) {
     out.textContent = L.labBad;
     out.className = "bad";
     return;
@@ -272,7 +276,9 @@ function setLang(lang) {
   fillTrips();
   render();
   renderLab();
-  if (state.wasm) runCheck();
+  if (state.wasm && state.trips.length) runCheck();
+  const s = $("status");
+  if (s.dataset.fail) s.textContent = L[s.dataset.fail];
 }
 
 function runCheck() {
@@ -299,10 +305,24 @@ async function boot() {
   try { saved = localStorage.getItem("railplan-lang"); } catch { /* private mode */ }
   state.lang = saved || ((navigator.language || "en").toLowerCase().startsWith("de") ? "de" : "en");
 
-  const [data, wasm] = await Promise.allSettled([fetch("trips.json").then((r) => r.json()), loadWasm()]);
-  if (data.status === "fulfilled") state.trips = data.value.trips;
+  const loadTrips = async () => {
+    const r = await fetch("trips.json");
+    if (!r.ok) throw new Error(`trips.json: HTTP ${r.status}`);
+    return r.json();
+  };
+  const [data, wasm] = await Promise.allSettled([loadTrips(), loadWasm()]);
+  if (data.status === "fulfilled" && Array.isArray(data.value.trips)) state.trips = data.value.trips;
   if (wasm.status === "fulfilled") state.wasm = wasm.value;
-  else { const s = $("status"); s.textContent = T[state.lang].loadFail; s.classList.add("is-error"); }
+  // Without Blood or without data there are no odds: drop the placeholder numbers from the HTML and say why.
+  const fail = !state.wasm ? "loadFail" : !state.trips.length ? "dataFail" : "";
+  if (fail) {
+    const s = $("status");
+    s.dataset.fail = fail;
+    s.classList.add("is-error");
+    $("pct-sr").textContent = "–";
+    $("verdict").hidden = true;
+    $("odds-text").textContent = "";
+  }
 
   $("trip").addEventListener("change", (ev) => { state.trip = Number(ev.target.value); render(); });
   $("mins").addEventListener("input", (ev) => { state.mins = Number(ev.target.value); render(); });
