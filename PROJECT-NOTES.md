@@ -35,7 +35,7 @@ _Last updated: 28 Dec 2026_
 | Check (23 Dec 2026) | Result |
 |---|---|
 | Demos online | 7 of 7 return HTTP 200, index 200 |
-| Size on disk | flood 644 KB, electricity 2,776 KB, rail 3,544 KB, northstar 340 KB, strategy-lab 280 KB, hybrid-desk 312 KB, northstar-ops 208 KB, railplan 52 KB |
+| Size on disk | flood 644 KB, electricity 2,776 KB, rail 3,544 KB, northstar 340 KB, strategy-lab 280 KB, hybrid-desk 312 KB, northstar-ops 208 KB, railplan 60 KB |
 | Live data | flood only (PEGELONLINE, Open-Meteo, with a snapshot fallback); all others are snapshots or recorded runs |
 | Pull requests | #1 northstar-ops, #2 capstone demo updates, both merged |
 | `check_demos.py` | 8 demos, 0 problems; pytest 6 passed; bandit and gitleaks clean |
@@ -57,3 +57,4 @@ _Last updated: 28 Dec 2026_
 - 23 Dec 2026: cleanup — security checks, duplicate code, CSP defaults shared in `assemble.py` (`PROJECTS_DIR`, clear errors), `check_demos.py` and pytest tests added, `.gitignore` added.
 - 26 Dec 2026: `.warden.yml` gives Warden the test command (`uvx pytest -q`); its Linux check now runs the 5 tests (it reported "no suite").
 - 28 Dec 2026: eighth demo `railplan/` (Blood compiled to WebAssembly, 52 KB). `build_csp` now replaces a base directive instead of repeating it; only this demo gets `'wasm-unsafe-eval'` (tests pin that every other demo keeps `script-src 'self'`). 8 demos checked, 6 tests pass.
+- 28 Dec 2026: railplan: 'Play with Blood' block (live editor, commands).

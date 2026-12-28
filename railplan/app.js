@@ -33,6 +33,13 @@ const T = {
     r1: "your odds", r2: "minutes for 75 % and 90 %", r3: "121 points of the chart",
     r5: "loads, wires, paints", r6: "no imports, no JS glue",
     bytes: (n) => `${n.toLocaleString("en-GB")} bytes, loaded`,
+    playT: "Play with Blood", playS: "Type your own forecast and Blood recomputes it instantly. Then try the same on your machine.",
+    labT: "Your own forecast (minutes late)", labMin: "change", cmdT: "On your machine",
+    c1: "start a package", c2: "run the tests that sit next to the code", c3: "build and run main",
+    c4: "the WebAssembly this page runs", c5: "the built-in tour of the language",
+    c6: "Rules that bite first: no `let mut`, no `as` casts, printing needs `needs { std.sys.Stdio }`.",
+    lab: (c, m, n75, n90) => `catch_chance(...) = ${c}  → ${Math.round(c * 100)} % for a ${m}-min change\nminutes_for(..., 0.75) = ${n75}\nminutes_for(..., 0.90) = ${n90}`,
+    labBad: "p10, p50 and p90 must be numbers from 0 to 120.",
   },
   de: {
     skip: "Zum Planer springen",
@@ -58,6 +65,13 @@ const T = {
     r1: "deine Chancen", r2: "Minuten für 75 % und 90 %", r3: "121 Punkte der Kurve",
     r5: "lädt, verbindet, zeichnet", r6: "keine Importe, kein JS-Klebecode",
     bytes: (n) => `${n.toLocaleString("de-DE")} Bytes, geladen`,
+    playT: "Mit Blood spielen", playS: "Eigene Prognose eintippen, Blood rechnet sofort neu. Danach dasselbe auf dem eigenen Rechner.",
+    labT: "Eigene Prognose (Minuten Verspätung)", labMin: "Umstieg", cmdT: "Auf dem eigenen Rechner",
+    c1: "ein Paket anlegen", c2: "die Tests direkt neben dem Code ausführen", c3: "main bauen und starten",
+    c4: "das WebAssembly, das diese Seite nutzt", c5: "die eingebaute Tour durch die Sprache",
+    c6: "Regeln, über die man zuerst stolpert: kein `let mut`, keine `as`-Casts, Ausgabe braucht `needs { std.sys.Stdio }`.",
+    lab: (c, m, n75, n90) => `catch_chance(...) = ${c}  → ${Math.round(c * 100)} % bei ${m} Min. Umstieg\nminutes_for(..., 0.75) = ${n75}\nminutes_for(..., 0.90) = ${n90}`,
+    labBad: "p10, p50 und p90 müssen Zahlen von 0 bis 120 sein.",
   },
 };
 
@@ -217,6 +231,24 @@ function render() {
   if (state.wasmBytes) $("wasm-size").textContent = L.bytes(state.wasmBytes);
 }
 
+// Play block: the visitor's own forecast, straight into Blood.
+function renderLab() {
+  const out = $("lab-out");
+  if (!state.wasm) return;
+  const L = T[state.lang];
+  const v = ["in-p10", "in-p50", "in-p90", "in-min"].map((id) => Number($(id).value));
+  if (v.some((x) => !Number.isFinite(x) || x < 0 || x > 120) || $("in-p10").value === "" || $("in-p50").value === "" || $("in-p90").value === "") {
+    out.textContent = L.labBad;
+    out.className = "bad";
+    return;
+  }
+  const [p10, p50, p90, m] = v;
+  const e = state.wasm;
+  const c = e.catch_chance(p10, p50, p90, m);
+  out.className = "ok";
+  out.textContent = L.lab(c, m, e.minutes_for(p10, p50, p90, 0.75).toFixed(1), e.minutes_for(p10, p50, p90, 0.9).toFixed(1));
+}
+
 function fillTrips() {
   const sel = $("trip");
   sel.replaceChildren(...state.trips.map((t, i) => {
@@ -239,6 +271,7 @@ function setLang(lang) {
   try { localStorage.setItem("railplan-lang", state.lang); } catch { /* private mode */ }
   fillTrips();
   render();
+  renderLab();
   if (state.wasm) runCheck();
 }
 
@@ -283,6 +316,15 @@ async function boot() {
       setTimeout(() => b.classList.remove("is-copied"), 1400);
     } catch { /* clipboard blocked: the text stays selectable */ }
   });
+  ["in-p10", "in-p50", "in-p90", "in-min"].forEach((id) => $(id).addEventListener("input", renderLab));
+  document.querySelectorAll(".cmds__copy").forEach((b) => b.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(b.dataset.copy);
+      b.dataset.done = T[state.lang].copied;
+      b.classList.remove("is-copied"); void b.offsetWidth; b.classList.add("is-copied");
+      setTimeout(() => b.classList.remove("is-copied"), 1400);
+    } catch { /* clipboard blocked: the command stays selectable */ }
+  }));
   let raf = 0;
   window.addEventListener("resize", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(render); });
   window.matchMedia("(prefers-color-scheme: light)").addEventListener("change", render);
