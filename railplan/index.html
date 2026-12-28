@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; connect-src 'self'; img-src 'self' data: blob:">
+    <meta name="referrer" content="no-referrer">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>railplan · Will I make my change? (Blood → WebAssembly)</title>
+  <meta name="description" content="Rail delay odds computed in your browser by Blood compiled to WebAssembly.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/anton-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#plan" data-i18n="skip">Skip to the planner</a>
+
+  <header class="bar">
+    <div class="wrap bar__in">
+      <p class="mark"><span class="mark__stamp">RAIL</span>PLAN</p>
+      <p class="bar__tag" data-i18n="tag">written in Blood · runs in your browser as WebAssembly</p>
+      <div class="lang" role="group" aria-label="Language / Sprache">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="de" aria-pressed="false">DE</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="plan" class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title" class="display">
+        <span data-i18n="h1a">Will I make</span>
+        <span class="display__red" data-i18n="h1b">my change?</span>
+      </h1>
+      <p class="lede" data-i18n="lede">Pick a train and the minutes you have to change. The odds come from 3.3 KB of Blood compiled to WebAssembly, using the same delay curve as the rail planner.</p>
+
+      <div class="term" aria-label="Same question on the command line">
+        <div class="term__bar"><span class="term__dot"></span><span class="term__dot"></span><span class="term__dot"></span><span class="term__title">railplan</span></div>
+        <pre class="term__body"><code><span class="term__prompt">$</span> <span id="cmd">railplan Stade 2026-12-29T07:30 RE5 6</span></code></pre>
+        <button type="button" class="term__copy" id="copy" data-i18n="copy">copy</button>
+      </div>
+    </section>
+
+    <section class="grid" aria-label="Planner">
+      <div class="panel panel--controls">
+        <p class="label"><span class="label__no">01</span> <label for="trip" data-i18n="train">Train</label></p>
+        <div class="select">
+          <select id="trip"></select>
+        </div>
+
+        <p class="label"><span class="label__no">02</span> <label for="mins" data-i18n="change">Minutes to change</label></p>
+        <div class="range">
+          <input id="mins" type="range" min="1" max="30" step="1" value="6" aria-describedby="mins-out">
+          <output id="mins-out" for="mins">6 min</output>
+        </div>
+
+        <p class="label"><span class="label__no">03</span> <span data-i18n="history">What this train did before</span></p>
+        <dl class="facts">
+          <div><dt data-i18n="stops">stops seen</dt><dd id="f-stops">–</dd></div>
+          <div><dt data-i18n="mean">mean delay</dt><dd id="f-mean">–</dd></div>
+          <div><dt data-i18n="late5">over 5 min late</dt><dd id="f-late">–</dd></div>
+          <div><dt data-i18n="cancel">cancelled</dt><dd id="f-cancel">–</dd></div>
+        </dl>
+      </div>
+
+      <div class="panel panel--result" aria-live="polite">
+        <p class="label"><span class="label__no">04</span> <span data-i18n="odds">Your odds</span></p>
+        <div class="odds">
+          <p class="odds__pct"><span id="pct">67</span><span class="odds__unit">%</span></p>
+          <div>
+            <p class="verdict" id="verdict" data-level="likely">Likely</p>
+            <p class="odds__text" id="odds-text">chance to make a 6-minute change</p>
+          </div>
+        </div>
+
+        <figure class="chart">
+          <canvas id="chart" role="img" aria-label=""></canvas>
+          <figcaption class="chart__cap" data-i18n="cap">Share of trains that arrive within x minutes of plan</figcaption>
+        </figure>
+
+        <ul class="needs">
+          <li><span class="needs__k" data-i18n="need75">for 75 %</span> <strong id="n75">–</strong></li>
+          <li><span class="needs__k" data-i18n="need90">for 90 %</span> <strong id="n90">–</strong></li>
+        </ul>
+        <p class="status" id="status" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot__in">
+      <p id="foot-data" data-i18n="data">Forecasts: snapshot of the rail planner (a year of DB history, 174.5 M stops), taken 28 Dec 2026. The odds leave out cancellations.</p>
+      <p id="foot-check"></p>
+      <p><a href="https://jeevan516.github.io/jeevan-Dutta/" data-i18n="back">Jeevan D · portfolio</a> · <a href="../" data-i18n="more">more live demos</a></p>
+    </div>
+  </footer>
+</body>
+</html>
