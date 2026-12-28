@@ -15,9 +15,9 @@ ALIASES = {"electricity-hours": "electricity-and-fuel"}  # Windows folder -> Git
 BASE = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
 DEFAULT_EXTRA = {"connect-src": "'self'", "img-src": "'self' data: blob:"}
 DEMOS = {
-    "flood": ("flood-early-warning", {"connect-src": "'self' https://www.pegelonline.wsv.de https://api.open-meteo.com"}),
-    "electricity": ("electricity-hours", {}),
-    "rail": ("rail-delay-copilot", {"img-src": "'self' data: blob: https://tile.openstreetmap.org"}),
+    "flood": ("flood-early-warning", {"script-src": "'self' 'wasm-unsafe-eval'", "connect-src": "'self' https://www.pegelonline.wsv.de https://api.open-meteo.com"}),
+    "electricity": ("electricity-hours", {"script-src": "'self' 'wasm-unsafe-eval'", "img-src": "'self' data: blob: https://tile.openstreetmap.org"}),
+    "rail": ("rail-delay-copilot", {"script-src": "'self' 'wasm-unsafe-eval'", "img-src": "'self' data: blob: https://tile.openstreetmap.org"}),
     "northstar": ("rag-pipeline-project", {}),
     "strategy-lab": ("fine-tuning-with-rag-strategy", {}),
     "hybrid-desk": ("fine-tuning-rag-project", {}),
