@@ -15,9 +15,23 @@ def test_build_csp_uses_defaults_and_overrides():
     assert "object-src 'none'" in csp
 
 
+WASM_DEMOS = {"railplan"}  # pages that run WebAssembly: may compile wasm, still no JS eval
+
+
 def test_every_demo_csp_keeps_scripts_self_only():
-    for _repo, extra in DEMOS.values():
-        assert "script-src 'self';" in build_csp(extra)
+    for slug, (_repo, extra) in DEMOS.items():
+        csp = build_csp(extra)
+        allowed = "script-src 'self' 'wasm-unsafe-eval';" if slug in WASM_DEMOS else "script-src 'self';"
+        assert allowed in csp
+        assert csp.count("script-src") == 1
+        assert "'unsafe-eval'" not in csp and "'unsafe-inline'" not in csp.split("script-src")[1].split(";")[0]
+
+
+def test_override_replaces_base_directive_instead_of_repeating_it():
+    csp = build_csp({"script-src": "'self' 'wasm-unsafe-eval'"})
+    assert csp.count("script-src") == 1
+    assert "script-src 'self' 'wasm-unsafe-eval';" in csp
+    assert csp.startswith("default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src")
 
 
 def test_add_csp_replaces_existing_tag_once():

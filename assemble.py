@@ -22,6 +22,8 @@ DEMOS = {
     "strategy-lab": ("fine-tuning-with-rag-strategy", {}),
     "hybrid-desk": ("fine-tuning-rag-project", {}),
     "northstar-ops": ("Agents-project", {}),
+    # Blood compiled to WebAssembly: may compile wasm ('wasm-unsafe-eval'), still no JS eval or inline script
+    "railplan": ("blood-rail-cli", {"script-src": "'self' 'wasm-unsafe-eval'"}),
 }
 CSP_META = re.compile(r'<meta http-equiv="Content-Security-Policy"[^>]*>\s*')
 
@@ -33,8 +35,12 @@ def projects_dir() -> Path:
 
 
 def build_csp(extra: dict) -> str:
-    """BASE plus connect-src/img-src: the defaults, overridden per demo."""
-    return BASE + "; " + "; ".join(f"{k} {v}" for k, v in {**DEFAULT_EXTRA, **extra}.items())
+    """BASE plus connect-src/img-src: the defaults, overridden per demo. An override of a BASE directive
+    replaces it in place (a repeated directive would be ignored by the browser)."""
+    directives = dict(d.split(" ", 1) for d in BASE.split("; "))
+    directives.update(DEFAULT_EXTRA)
+    directives.update(extra)
+    return "; ".join(f"{k} {v}" for k, v in directives.items())
 
 
 def add_csp(html: str, csp: str) -> str:

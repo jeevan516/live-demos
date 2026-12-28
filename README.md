@@ -9,6 +9,7 @@ this repository only holds the built pages.
 | [flood/](flood/) Pegelwache Stade | live from PEGELONLINE and Open-Meteo in the browser; snapshot fallback |
 | [electricity/](electricity/) Electricity and fuel | snapshot of the running app; assistant answers recorded |
 | [rail/](rail/) Rail Delay Copilot | snapshot of the running app; copilot answers recorded; map tiles from OpenStreetMap |
+| [railplan/](railplan/) railplan in Blood | odds computed live in the browser (Blood compiled to WebAssembly); forecasts are a snapshot of the rail planner |
 | [northstar/](northstar/) Northstar RAG | recorded real runs of the built-in questions |
 | [strategy-lab/](strategy-lab/) Strategy Lab | lessons run in the browser; answers recorded |
 | [hybrid-desk/](hybrid-desk/) Twin Desk | recorded real answers (benchmark cases and live asks) of RAG vs RAG + LoRA |
