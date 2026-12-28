@@ -60,3 +60,4 @@ _Last updated: 28 Dec 2026_
 - 28 Dec 2026: railplan: 'Play with Blood' block (live editor, commands).
 - 28 Dec 2026: Rebuilt flood, electricity and rail after the Blood merges. flood, electricity and rail may now compile WebAssembly ('wasm-unsafe-eval', still no JS eval); electricity's map may load OpenStreetMap tiles (they were blocked). Checked in a browser: electricity and flood show "computed by Blood"; rail's Plan ahead card is hidden in demo mode, so the Blood slider shows only in the real app. check_demos 8/0, 6 tests.
 - 28 Dec 2026: rebuilt railplan and rail after the bug-sweep merges (railweb.wasm 3,453 bytes, planner-exact odds; railplan page explains load failures); 8 demos checked, 6 tests pass.
+- 28 Dec 2026 (late): Rebuilt electricity after the 48-hour merge (electricity-and-fuel #80): the demo now has a "48 hours" tab from a fresh snapshot (next48.json). check_demos 8/0, 6 tests.
